@@ -1,0 +1,753 @@
+
+--==================================================
+-- faranhub
+--==================================================
+
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local PURPLE = Color3.fromRGB(65, 20, 110)
+local DARK_PURPLE = Color3.fromRGB(35, 10, 65)
+local BUTTON_PURPLE = Color3.fromRGB(90, 35, 145)
+local GOLD = Color3.fromRGB(255, 205, 55)
+
+
+local oldGui = playerGui:FindFirstChild("FARANCESCO00_HUB")
+if oldGui then
+    oldGui:Destroy()
+end
+
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "FARANCESCO00_HUB"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.Parent = playerGui
+
+local states = {
+    rainbow = false,
+    fly = false,
+    noclip = false,
+    infiniteJump = false,
+    esp = false
+}
+
+local function getCharacter()
+    return player.Character
+end
+
+local function getHumanoid()
+    local char = getCharacter()
+    return char and char:FindFirstChildOfClass("Humanoid")
+end
+
+
+local function showMessage(message)
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.fromScale(1, 1)
+    frame.BackgroundColor3 = PURPLE
+    frame.BackgroundTransparency = 1
+    frame.BorderSizePixel = 0
+    frame.ZIndex = 100
+    frame.Parent = gui
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.fromScale(1, 1)
+    label.BackgroundTransparency = 1
+    label.Text = message
+    label.TextColor3 = GOLD
+    label.Font = Enum.Font.GothamBlack
+    label.TextSize = 36
+    label.TextTransparency = 1
+    label.ZIndex = 101
+    label.Parent = frame
+
+    TweenService:Create(frame, TweenInfo.new(0.5), {
+        BackgroundTransparency = 0.35
+    }):Play()
+
+    TweenService:Create(label, TweenInfo.new(0.5), {
+        TextTransparency = 0
+    }):Play()
+
+    task.wait(1.5)
+
+    local fadeOut = TweenService:Create(frame, TweenInfo.new(0.5), {
+        BackgroundTransparency = 1
+    })
+
+    TweenService:Create(label, TweenInfo.new(0.5), {
+        TextTransparency = 1
+    }):Play()
+
+    fadeOut:Play()
+    fadeOut.Completed:Wait()
+    frame:Destroy()
+end
+
+task.spawn(function()
+    showMessage("FARANCESCO00 HUB")
+end)
+
+--==================================================
+-- LAUNCHER
+--==================================================
+
+local launcher = Instance.new("TextButton")
+launcher.Size = UDim2.fromOffset(155, 42)
+launcher.Position = UDim2.new(0, 15, 0.5, 0)
+launcher.BackgroundColor3 = DARK_PURPLE
+launcher.Text = "FARANCESCO00"
+launcher.TextColor3 = GOLD
+launcher.Font = Enum.Font.GothamBold
+launcher.TextSize = 14
+launcher.BorderSizePixel = 0
+launcher.Parent = gui
+
+local launcherCorner = Instance.new("UICorner")
+launcherCorner.CornerRadius = UDim.new(0, 8)
+launcherCorner.Parent = launcher
+
+
+
+local menu = Instance.new("Frame")
+menu.Size = UDim2.fromOffset(300, 450)
+menu.Position = UDim2.new(0.5, -150, 0.5, -225)
+menu.BackgroundColor3 = DARK_PURPLE
+menu.BorderSizePixel = 0
+menu.Visible = false
+menu.Parent = gui
+
+local menuCorner = Instance.new("UICorner")
+menuCorner.CornerRadius = UDim.new(0, 12)
+menuCorner.Parent = menu
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -50, 0, 45)
+title.Position = UDim2.fromOffset(10, 0)
+title.BackgroundTransparency = 1
+title.Text = "FARAN HUB"
+title.TextColor3 = GOLD
+title.Font = Enum.Font.GothamBlack
+title.TextSize = 19
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = menu
+
+local close = Instance.new("TextButton")
+close.Size = UDim2.fromOffset(35, 35)
+close.Position = UDim2.new(1, -42, 0, 5)
+close.BackgroundColor3 = BUTTON_PURPLE
+close.Text = "X"
+close.TextColor3 = GOLD
+close.Font = Enum.Font.GothamBold
+close.TextSize = 18
+close.Parent = menu
+
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(0, 7)
+closeCorner.Parent = close
+
+local list = Instance.new("ScrollingFrame")
+list.Size = UDim2.new(1, -12, 1, -58)
+list.Position = UDim2.fromOffset(6, 50)
+list.BackgroundTransparency = 1
+list.BorderSizePixel = 0
+list.ScrollBarThickness = 5
+list.CanvasSize = UDim2.new(0, 0, 0, 600)
+list.Parent = menu
+
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 7)
+layout.Parent = list
+
+layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    list.CanvasSize = UDim2.new(
+        0, 0, 0, layout.AbsoluteContentSize.Y + 10
+    )
+end)
+
+
+local function makeButton(buttonText, callback)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -12, 0, 40)
+    button.BackgroundColor3 = BUTTON_PURPLE
+    button.TextColor3 = GOLD
+    button.Text = buttonText
+    button.TextSize = 15
+    button.Font = Enum.Font.GothamBold
+    button.BorderSizePixel = 0
+    button.Parent = list
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = button
+
+    button.MouseButton1Click:Connect(callback)
+
+    return button
+end
+
+local function toggleButton(name, callback)
+    local enabled = false
+    local button
+
+    button = makeButton(name .. " : OFF", function()
+        enabled = not enabled
+
+        button.Text = name .. (enabled and " : ON" or " : OFF")
+        callback(enabled)
+    end)
+
+    return button
+end
+
+--==================================================
+-- SKY RAINBOW
+--==================================================
+
+local oldLighting = {
+    Ambient = Lighting.Ambient,
+    OutdoorAmbient = Lighting.OutdoorAmbient,
+    ColorShift_Top = Lighting.ColorShift_Top,
+    ColorShift_Bottom = Lighting.ColorShift_Bottom
+}
+
+toggleButton("SKY RAINBOW", function(enabled)
+    states.rainbow = enabled
+
+    if not enabled then
+        Lighting.Ambient = oldLighting.Ambient
+        Lighting.OutdoorAmbient = oldLighting.OutdoorAmbient
+        Lighting.ColorShift_Top = oldLighting.ColorShift_Top
+        Lighting.ColorShift_Bottom = oldLighting.ColorShift_Bottom
+    end
+end)
+
+RunService.RenderStepped:Connect(function()
+    if states.rainbow then
+        local color = Color3.fromHSV(
+            (os.clock() * 0.15) % 1,
+            1,
+            1
+        )
+
+        Lighting.Ambient = color
+        Lighting.OutdoorAmbient = color
+        Lighting.ColorShift_Top = color
+        Lighting.ColorShift_Bottom = color
+    end
+end)
+
+--==================================================
+-- FLY
+--==================================================
+
+local flyConnection
+local flyVelocity
+local flyOrientation
+local flyAttachment
+
+local function stopFly()
+    states.fly = false
+
+    if flyConnection then
+        flyConnection:Disconnect()
+        flyConnection = nil
+    end
+
+    if flyVelocity then
+        flyVelocity:Destroy()
+        flyVelocity = nil
+    end
+
+    if flyOrientation then
+        flyOrientation:Destroy()
+        flyOrientation = nil
+    end
+
+    if flyAttachment then
+        flyAttachment:Destroy()
+        flyAttachment = nil
+    end
+end
+
+local function startFly()
+    local char = getCharacter()
+    local root = char and char:FindFirstChild("HumanoidRootPart")
+
+    if not root then
+        return
+    end
+
+    stopFly()
+    states.fly = true
+
+    flyAttachment = Instance.new("Attachment")
+    flyAttachment.Parent = root
+
+    flyVelocity = Instance.new("LinearVelocity")
+    flyVelocity.Attachment0 = flyAttachment
+    flyVelocity.MaxForce = 100000
+    flyVelocity.VectorVelocity = Vector3.zero
+    flyVelocity.Parent = root
+
+    flyOrientation = Instance.new("AlignOrientation")
+    flyOrientation.Attachment0 = flyAttachment
+    flyOrientation.MaxTorque = 100000
+    flyOrientation.Parent = root
+
+    flyConnection = RunService.RenderStepped:Connect(function()
+        if not states.fly or not flyVelocity or not flyOrientation then
+            return
+        end
+
+        local camera = workspace.CurrentCamera
+        if not camera then return end
+
+        local direction = Vector3.zero
+
+        if UIS:IsKeyDown(Enum.KeyCode.W) then
+            direction += camera.CFrame.LookVector
+        end
+
+        if UIS:IsKeyDown(Enum.KeyCode.S) then
+            direction -= camera.CFrame.LookVector
+        end
+
+        if UIS:IsKeyDown(Enum.KeyCode.A) then
+            direction -= camera.CFrame.RightVector
+        end
+
+        if UIS:IsKeyDown(Enum.KeyCode.D) then
+            direction += camera.CFrame.RightVector
+        end
+
+        if UIS:IsKeyDown(Enum.KeyCode.Space) then
+            direction += Vector3.yAxis
+        end
+
+        if UIS:IsKeyDown(Enum.KeyCode.LeftControl) then
+            direction -= Vector3.yAxis
+        end
+
+        if direction.Magnitude > 0 then
+            flyVelocity.VectorVelocity = direction.Unit * 50
+        else
+            flyVelocity.VectorVelocity = Vector3.zero
+        end
+
+        flyOrientation.CFrame = camera.CFrame
+    end)
+end
+
+toggleButton("FLY", function(enabled)
+    if enabled then
+        startFly()
+    else
+        stopFly()
+    end
+end)
+
+--==================================================
+-- NOCLIP
+--==================================================
+
+local noclipConnection
+local originalCollision = {}
+
+local function restoreCollision()
+    for part, value in pairs(originalCollision) do
+        if part and part.Parent then
+            part.CanCollide = value
+        end
+    end
+
+    table.clear(originalCollision)
+end
+
+toggleButton("NOCLIP", function(enabled)
+    states.noclip = enabled
+
+    if noclipConnection then
+        noclipConnection:Disconnect()
+        noclipConnection = nil
+    end
+
+    if enabled then
+        noclipConnection = RunService.Stepped:Connect(function()
+            local char = getCharacter()
+            if not char then return end
+
+            for _, part in ipairs(char:GetDescendants()) do
+                if part:IsA("BasePart") then
+                    if originalCollision[part] == nil then
+                        originalCollision[part] = part.CanCollide
+                    end
+
+                    part.CanCollide = false
+                end
+            end
+        end)
+    else
+        restoreCollision()
+    end
+end)
+
+
+UIS.JumpRequest:Connect(function()
+    if states.infiniteJump then
+        local humanoid = getHumanoid()
+
+        if humanoid then
+            humanoid:ChangeState(
+                Enum.HumanoidStateType.Jumping
+            )
+        end
+    end
+end)
+
+toggleButton("INFINITE JUMP", function(enabled)
+    states.infiniteJump = enabled
+end)
+
+
+local espObjects = {}
+
+local function removeESP(target)
+    local data = espObjects[target]
+    if not data then return end
+
+    if data.highlight then
+        data.highlight:Destroy()
+    end
+
+    if data.billboard then
+        data.billboard:Destroy()
+    end
+
+    espObjects[target] = nil
+end
+
+local function addESP(target)
+    if target == player then return end
+
+    local char = target.Character
+    if not char then return end
+
+    local head = char:FindFirstChild("Head")
+    if not head then return end
+
+    removeESP(target)
+
+    
+    local highlight = Instance.new("Highlight")
+    highlight.Name = "FARANCESCO_ESP"
+    highlight.Adornee = char
+    highlight.FillColor = GOLD
+    highlight.OutlineColor = PURPLE
+    highlight.FillTransparency = 0.55
+    highlight.OutlineTransparency = 0
+    highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+    highlight.Parent = char
+
+
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "FARANCESCO_NAME"
+    billboard.Size = UDim2.fromOffset(220, 35)
+    billboard.StudsOffset = Vector3.new(0, 2.8, 0)
+    billboard.AlwaysOnTop = true
+    billboard.Adornee = head
+    billboard.Parent = gui
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.fromScale(1, 1)
+    label.BackgroundTransparency = 1
+    label.Text = target.DisplayName .. " (@" .. target.Name .. ")"
+    label.TextColor3 = GOLD
+    label.TextStrokeColor3 = Color3.new(0, 0, 0)
+    label.TextStrokeTransparency = 0
+    label.Font = Enum.Font.GothamBold
+    label.TextScaled = true
+    label.Parent = billboard
+
+    espObjects[target] = {
+        highlight = highlight,
+        billboard = billboard
+    }
+end
+
+local function clearESP()
+    for target in pairs(espObjects) do
+        removeESP(target)
+    end
+end
+
+toggleButton("ESP NAMES", function(enabled)
+    states.esp = enabled
+
+    clearESP()
+
+    if enabled then
+        for _, target in ipairs(Players:GetPlayers()) do
+            addESP(target)
+        end
+    end
+end)
+
+local function watchPlayer(target)
+    target.CharacterAdded:Connect(function()
+        task.wait(1)
+
+        if states.esp then
+            addESP(target)
+        end
+    end)
+end
+
+for _, target in ipairs(Players:GetPlayers()) do
+    watchPlayer(target)
+end
+
+Players.PlayerAdded:Connect(function(target)
+    watchPlayer(target)
+
+    task.wait(1)
+
+    if states.esp then
+        addESP(target)
+    end
+end)
+
+Players.PlayerRemoving:Connect(function(target)
+    removeESP(target)
+end)
+
+--==================================================
+-- WALK SPEED
+--==================================================
+
+local speedBox = Instance.new("TextBox")
+speedBox.Size = UDim2.new(1, -12, 0, 38)
+speedBox.BackgroundColor3 = PURPLE
+speedBox.PlaceholderText = "Velocità (16-100)"
+speedBox.Text = ""
+speedBox.TextColor3 = GOLD
+speedBox.PlaceholderColor3 = Color3.fromRGB(210, 190, 230)
+speedBox.Font = Enum.Font.Gotham
+speedBox.TextSize = 14
+speedBox.ClearTextOnFocus = false
+speedBox.Parent = list
+
+local speedCorner = Instance.new("UICorner")
+speedCorner.CornerRadius = UDim.new(0, 7)
+speedCorner.Parent = speedBox
+
+makeButton("APPLY WALK SPEED", function()
+    local speed = tonumber(speedBox.Text)
+    local humanoid = getHumanoid()
+
+    if speed and humanoid then
+        humanoid.WalkSpeed = math.clamp(speed, 16, 100)
+    end
+end)
+
+makeButton("ACCOUNT INFO", function()
+    showMessage(
+        "ACCOUNT AGE: " .. player.AccountAge .. " DAYS"
+    )
+end)
+
+
+local serverPanel = Instance.new("Frame")
+serverPanel.Size = UDim2.fromOffset(340, 400)
+serverPanel.Position = UDim2.new(0.5, -170, 0.5, -200)
+serverPanel.BackgroundColor3 = DARK_PURPLE
+serverPanel.BorderSizePixel = 0
+serverPanel.Visible = false
+serverPanel.ZIndex = 10
+serverPanel.Parent = gui
+
+local panelCorner = Instance.new("UICorner")
+panelCorner.CornerRadius = UDim.new(0, 12)
+panelCorner.Parent = serverPanel
+
+local panelTitle = Instance.new("TextLabel")
+panelTitle.Size = UDim2.new(1, -55, 0, 42)
+panelTitle.Position = UDim2.fromOffset(10, 0)
+panelTitle.BackgroundTransparency = 1
+panelTitle.Text = "SERVER ACCOUNT INFO"
+panelTitle.TextColor3 = GOLD
+panelTitle.Font = Enum.Font.GothamBlack
+panelTitle.TextSize = 16
+panelTitle.TextXAlignment = Enum.TextXAlignment.Left
+panelTitle.ZIndex = 11
+panelTitle.Parent = serverPanel
+
+local panelClose = Instance.new("TextButton")
+panelClose.Size = UDim2.fromOffset(35, 35)
+panelClose.Position = UDim2.new(1, -42, 0, 4)
+panelClose.BackgroundColor3 = BUTTON_PURPLE
+panelClose.Text = "X"
+panelClose.TextColor3 = GOLD
+panelClose.Font = Enum.Font.GothamBold
+panelClose.TextSize = 18
+panelClose.ZIndex = 12
+panelClose.Parent = serverPanel
+
+local panelCloseCorner = Instance.new("UICorner")
+panelCloseCorner.CornerRadius = UDim.new(0, 7)
+panelCloseCorner.Parent = panelClose
+
+local playerCount = Instance.new("TextLabel")
+playerCount.Size = UDim2.new(1, -20, 0, 25)
+playerCount.Position = UDim2.fromOffset(10, 42)
+playerCount.BackgroundTransparency = 1
+playerCount.TextColor3 = GOLD
+playerCount.Font = Enum.Font.Gotham
+playerCount.TextSize = 13
+playerCount.TextXAlignment = Enum.TextXAlignment.Left
+playerCount.ZIndex = 11
+playerCount.Parent = serverPanel
+
+local accountList = Instance.new("ScrollingFrame")
+accountList.Size = UDim2.new(1, -16, 1, -78)
+accountList.Position = UDim2.fromOffset(8, 70)
+accountList.BackgroundColor3 = PURPLE
+accountList.BorderSizePixel = 0
+accountList.ScrollBarThickness = 5
+accountList.CanvasSize = UDim2.new(0, 0, 0, 0)
+accountList.ZIndex = 11
+accountList.Parent = serverPanel
+
+local accountLayout = Instance.new("UIListLayout")
+accountLayout.Padding = UDim.new(0, 6)
+accountLayout.Parent = accountList
+
+accountLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    accountList.CanvasSize = UDim2.new(
+        0, 0, 0, accountLayout.AbsoluteContentSize.Y + 10
+    )
+end)
+
+local function updateServerAccounts()
+    for _, child in ipairs(accountList:GetChildren()) do
+        if child:IsA("Frame") then
+            child:Destroy()
+        end
+    end
+
+    local allPlayers = Players:GetPlayers()
+    playerCount.Text = "GIOCATORI NEL SERVER: " .. #allPlayers
+
+    for _, target in ipairs(allPlayers) do
+        local card = Instance.new("Frame")
+        card.Size = UDim2.new(1, -10, 0, 95)
+        card.BackgroundColor3 = DARK_PURPLE
+        card.BorderSizePixel = 0
+        card.ZIndex = 12
+        card.Parent = accountList
+
+        local corner = Instance.new("UICorner")
+        corner.CornerRadius = UDim.new(0, 7)
+        corner.Parent = card
+
+        local info = Instance.new("TextLabel")
+        info.Size = UDim2.new(1, -12, 1, -8)
+        info.Position = UDim2.fromOffset(6, 4)
+        info.BackgroundTransparency = 1
+        info.TextColor3 = GOLD
+        info.Font = Enum.Font.Gotham
+        info.TextSize = 12
+        info.TextXAlignment = Enum.TextXAlignment.Left
+        info.TextYAlignment = Enum.TextYAlignment.Center
+        info.TextWrapped = true
+        info.ZIndex = 13
+
+        info.Text =
+            "USERNAME: " .. target.Name ..
+            "\nDISPLAY NAME: " .. target.DisplayName ..
+            "\nUSER ID: " .. target.UserId ..
+            "\nACCOUNT AGE: " .. target.AccountAge .. " DAYS"
+
+        info.Parent = card
+    end
+end
+
+makeButton("SERVER ACCOUNT INFO", function()
+    updateServerAccounts()
+    serverPanel.Visible = true
+end)
+
+panelClose.MouseButton1Click:Connect(function()
+    serverPanel.Visible = false
+end)
+
+
+
+Players.PlayerAdded:Connect(function()
+    if serverPanel.Visible then
+        updateServerAccounts()
+    end
+end)
+
+Players.PlayerRemoving:Connect(function()
+    if serverPanel.Visible then
+        task.defer(updateServerAccounts)
+    end
+end)
+
+
+local animating = false
+
+local function toggleMenu()
+    if animating then return end
+    animating = true
+
+    if menu.Visible then
+        menu.Visible = false
+        serverPanel.Visible = false
+        showMessage("CLOSE\nFARANCESCO00 HUB")
+    else
+        showMessage("FARANCESCO00 HUB")
+        menu.Visible = true
+    end
+
+    animating = false
+end
+
+launcher.MouseButton1Click:Connect(toggleMenu)
+
+close.MouseButton1Click:Connect(function()
+    if animating then return end
+
+    animating = true
+    menu.Visible = false
+    serverPanel.Visible = false
+
+    showMessage("CLOSE\nFARAN HUB")
+
+    animating = false
+end)
+
+
+player.CharacterRemoving:Connect(function()
+    stopFly()
+
+    if noclipConnection then
+        noclipConnection:Disconnect()
+        noclipConnection = nil
+    end
+
+    restoreCollision()
+
+    states.noclip = false
+    states.infiniteJump = false
+end)
+
+print("FARAN HUB loaded")
